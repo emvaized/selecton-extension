@@ -98,6 +98,7 @@ ZEC — Zcash
 XMR — Monero
 ZCL — ZClassic
 DOGE — Dogecoin
+XNO — Nano
 IOTA (MIOTA)
 EOS
 ```

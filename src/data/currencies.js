@@ -65,4 +65,5 @@ const currenciesList = {
     "XMR": { name: "XMR", rate: 0.004037, crypto: true },
     "ZCL": { name: "XMR", rate: 7.348, crypto: true },
     "DOGE": { name: "DOGE", rate: 4.537, crypto: true },
+    "XNO": { name: "Nano", rate: 4.751, crypto: true },
 }
