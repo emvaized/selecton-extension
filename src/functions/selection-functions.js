@@ -463,6 +463,20 @@ function positionFromPoint(doc, x, y, favourPrecedingPosition) {
 function selectionChangeListener(e) {
     /// Handler when selection changed while tooltip is shown
 
+    /// Some pages or other extensions clear the selection on mousedown.
+    /// Hiding the tooltip at that moment disables its pointer events, so the mouseup
+    /// and click never reach the pressed button. Keep the tooltip and restore the selection instead.
+    if (tooltipPointerDown) {
+        if (tooltipPressRange) {
+            const sel = window.getSelection();
+            if (sel && (sel.rangeCount == 0 || sel.isCollapsed)) {
+                sel.removeAllRanges();
+                sel.addRange(tooltipPressRange);
+            }
+        }
+        return;
+    }
+
     if (tooltipIsShown == true) {
         selection = null;
         hideTooltip();

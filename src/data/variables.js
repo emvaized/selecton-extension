@@ -31,3 +31,4 @@ var tooltipOnBottom = false, configsWereLoaded = false, currencyRatesWereLoaded 
 var isTextFieldEmpty = true, domainIsBlacklistedForSnapping, selectedTextIsCode, addButtonIcons;
 var timerToRecreateOverlays, delayToRecreateOverlays = 150;
 var floatingTooltipTop = false, floatingTooltipBottom = false;
+var tooltipPointerDown = false, tooltipPressRange = null;
