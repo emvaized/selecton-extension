@@ -324,10 +324,7 @@ function addLinkTooltipButton(label, icon, url, isFirstButton = false, iconOpaci
         }
     }
     /// Link is opened manually on mouseup, because the native click
-    /// can get lost when the tooltip is hidden during the same gesture
-    button.onclick = function(e){
-        if (e.button == 0) e.preventDefault();
-    }
+    /// can get lost when the tooltip is hidden during the same gesture (native click is prevented in index.js)
     button.onmouseup = function(e){
         if (e.button == 0){
             /// Support nested links (e.g. custom search buttons in hover panel)

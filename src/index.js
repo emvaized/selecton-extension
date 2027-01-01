@@ -364,6 +364,7 @@ function initMouseListeners() {
 
   try {
     window.addEventListener('popstate', function () {
+      if (tooltipPointerDown) return;
       hideTooltip();
       hideDragHandles();
     });
@@ -377,7 +378,7 @@ function initMouseListeners() {
   document.addEventListener('scroll', hideOnScrollListener, { passive: true });
 
   function hideOnScrollListener(e) {
-    if (tooltipIsShown == false) return;
+    if (tooltipIsShown == false || tooltipPointerDown) return;
     if (isDraggingDragHandle)
       hideDragHandles(true, true);
 
@@ -395,7 +396,7 @@ function initMouseListeners() {
 
   /// Hide tooltip on window resize
   window.addEventListener('resize', function (e) {
-    if (tooltipIsShown == false) return;
+    if (tooltipIsShown == false || tooltipPointerDown) return;
 
     hideTooltip(false);
     hideDragHandles(false);
@@ -487,9 +488,19 @@ function selectionChangeInitListener() {
   }
 }
 
+function isTooltipEvent(e) {
+  return tooltipIsShown && tooltip && e.target instanceof Node && tooltip.contains(e.target);
+}
+
+/// Hide the press from the page: dialogs (e.g. in Google Calendar) may treat it as an outside click,
+/// and calling preventDefault() on pointerdown suppresses mousedown/mouseup which the buttons rely on
+window.addEventListener('pointerdown', function (e) {
+  if (isTooltipEvent(e)) e.stopImmediatePropagation();
+}, true);
+
 /// Track mouse presses on the tooltip, so that selectionchange caused by the page during the press won't hide it
 window.addEventListener('mousedown', function (e) {
-  if (tooltipIsShown && tooltip && e.target instanceof Node && tooltip.contains(e.target)) {
+  if (isTooltipEvent(e)) {
     tooltipPointerDown = true;
     const sel = window.getSelection();
     tooltipPressRange = sel && sel.rangeCount > 0 && !sel.isCollapsed ? sel.getRangeAt(0).cloneRange() : null;
@@ -499,12 +510,25 @@ window.addEventListener('mousedown', function (e) {
   }
 }, true);
 
-window.addEventListener('mouseup', function () {
+window.addEventListener('mouseup', function (e) {
   if (!tooltipPointerDown) return;
+
+  /// Run the button handler right here, before the page is able to stop the event
+  const button = e.button == 0 && isTooltipEvent(e) && e.target.closest('.selection-popup-button');
+  if (button && button.onmouseup) {
+    e.stopImmediatePropagation();
+    button.onmouseup(e);
+  }
+
   setTimeout(function () {
     tooltipPointerDown = false;
     tooltipPressRange = null;
   }, 0);
+}, true);
+
+/// Links are opened on mouseup, so prevent the native click from opening them twice
+window.addEventListener('click', function (e) {
+  if (e.button == 0 && e.target instanceof Element && e.target.closest('.selecton-link-button')) e.preventDefault();
 }, true);
 
 initConfigs();
